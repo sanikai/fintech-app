@@ -1,0 +1,32 @@
+from fastapi import FastAPI
+
+from app.db.database import Base, engine
+
+# Models
+from app.models.user import User
+from app.models.expense import Expense
+from app.models.income import Income
+from app.models.goal import Goal
+
+# Routers
+from app.api.user import router as user_router
+from app.api.expense import router as expense_router
+from app.api.income import router as income_router
+from app.api.goal import router as goal_router
+
+# Create tables
+Base.metadata.create_all(bind=engine)
+
+app = FastAPI(
+    title="FinTech Backend API"
+)
+
+# Register routers
+app.include_router(user_router)
+app.include_router(expense_router)
+app.include_router(income_router)
+app.include_router(goal_router)
+
+@app.get("/")
+def home():
+    return {"message": "FinTech Backend Running"}
