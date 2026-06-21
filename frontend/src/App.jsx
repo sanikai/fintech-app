@@ -5,6 +5,7 @@ import Income from "./pages/Income";
 import Expenses from "./pages/Expenses";
 import Goals from "./pages/Goals";
 import Login from "./pages/Login";
+import Profile from "./pages/Profile";
 
 function App() {
   return (
@@ -16,6 +17,7 @@ function App() {
         <Route path="/expenses" element={<Expenses />} />
         <Route path="/goals" element={<Goals />} />
         <Route path="/login" element={<Login />} />
+        <Route path="/profile" element={<Profile />} />
       </Routes>
     </BrowserRouter>
   );

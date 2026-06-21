@@ -7,12 +7,16 @@ from app.schemas.user import UserCreate, UserResponse
 
 router = APIRouter()
 
+
 @router.post("/users", response_model=UserResponse)
 def create_user(user: UserCreate, db: Session = Depends(get_db)):
-    
     new_user = User(
         name=user.name,
-        email=user.email
+        email=user.email,
+        age=user.age,
+        college=user.college,
+        year=user.year,
+        monthly_income=user.monthly_income
     )
 
     db.add(new_user)
@@ -27,14 +31,18 @@ def get_users(db: Session = Depends(get_db)):
     return db.query(User).all()
 
 
-@router.get("/users/{user_id}")
+@router.get("/users/{user_id}", response_model=UserResponse)
 def get_user(user_id: int, db: Session = Depends(get_db)):
-    return db.query(User).filter(User.id == user_id).first()
+    user = db.query(User).filter(User.id == user_id).first()
+
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+
+    return user
 
 
-@router.put("/users/{user_id}")
+@router.put("/users/{user_id}", response_model=UserResponse)
 def update_user(user_id: int, user: UserCreate, db: Session = Depends(get_db)):
-    
     db_user = db.query(User).filter(User.id == user_id).first()
 
     if not db_user:
@@ -42,15 +50,19 @@ def update_user(user_id: int, user: UserCreate, db: Session = Depends(get_db)):
 
     db_user.name = user.name
     db_user.email = user.email
+    db_user.age = user.age
+    db_user.college = user.college
+    db_user.year = user.year
+    db_user.monthly_income = user.monthly_income
 
     db.commit()
     db.refresh(db_user)
 
     return db_user
 
+
 @router.delete("/users/{user_id}")
 def delete_user(user_id: int, db: Session = Depends(get_db)):
-    
     user = db.query(User).filter(User.id == user_id).first()
 
     if not user:
