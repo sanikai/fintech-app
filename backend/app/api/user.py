@@ -3,11 +3,9 @@ from sqlalchemy.orm import Session
 
 from app.db.database import get_db
 from app.models.user import User
-from app.schemas.user import UserCreate, UserResponse
+from app.schemas.user import UserCreate, UserResponse, LoginRequest
 
 router = APIRouter()
-
-
 @router.post("/users", response_model=UserResponse)
 def create_user(user: UserCreate, db: Session = Depends(get_db)):
     new_user = User(
@@ -72,3 +70,15 @@ def delete_user(user_id: int, db: Session = Depends(get_db)):
     db.commit()
 
     return {"message": "User deleted successfully"}
+
+@router.post("/login")
+def login(user: LoginRequest, db: Session = Depends(get_db)):
+    existing_user = db.query(User).filter(
+        User.name == user.name,
+        User.email == user.email
+    ).first()
+
+    if not existing_user:
+        raise HTTPException(status_code=404, detail="User not found")
+
+    return existing_user

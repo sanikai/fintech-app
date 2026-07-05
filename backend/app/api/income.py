@@ -28,9 +28,15 @@ def create_new_income(
     return create_income(db, income)
 
 
-@router.get("/{income_id}")
-def get_income_by_id(income_id: int, db: Session = Depends(get_db)):
-    return db.query(Income).filter(Income.id == income_id).first()
+# @router.get("/{income_id}")
+# def get_income_by_id(income_id: int, db: Session = Depends(get_db)):
+#     return db.query(Income).filter(Income.id == income_id).first()
+
+@router.get("/{user_id}")
+def get_income(user_id: int, db: Session = Depends(get_db)):
+    return db.query(Income).filter(
+        Income.user_id == user_id
+    ).all() 
 
 
 @router.put("/{income_id}")
@@ -44,8 +50,10 @@ def update_income(
     if not db_income:
         raise HTTPException(status_code=404, detail="Income not found")
 
+    db_income.user_id = income.user_id
     db_income.source = income.source
     db_income.amount = income.amount
+    db_income.date = income.date
 
     db.commit()
     db.refresh(db_income)

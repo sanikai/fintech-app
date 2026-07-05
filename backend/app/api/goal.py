@@ -4,10 +4,7 @@ from sqlalchemy.orm import Session
 from app.db.database import get_db
 from app.models.goal import Goal
 from app.schemas.goal import GoalCreate, GoalResponse
-from app.services.goal_service import (
-    create_goal,
-    get_all_goals
-)
+from app.services.goal_service import get_all_goals
 
 router = APIRouter(
     prefix="/goals",
@@ -15,42 +12,60 @@ router = APIRouter(
 )
 
 
+# @router.get(
+#     "/",
+#     response_model=list[GoalResponse]
+# )
+# def read_goals(
+#     db: Session = Depends(get_db)
+# ):
+#     return get_all_goals(db)
 @router.get(
-    "/",
+    "/{user_id}",
     response_model=list[GoalResponse]
 )
-def read_goals(
+def get_goals_by_user(
+    user_id: int,
     db: Session = Depends(get_db)
 ):
-    return get_all_goals(db)
-
+    return db.query(Goal).filter(
+        Goal.user_id == user_id
+    ).all()
 
 @router.post(
     "/",
     response_model=GoalResponse
 )
-def create_new_goal(
+def create_goal(
     goal: GoalCreate,
     db: Session = Depends(get_db)
 ):
-    return create_goal(db, goal)
+    new_goal = Goal(
+        user_id=goal.user_id,
+        goal_name=goal.goal_name,
+        target_amount=goal.target_amount,
+        current_amount=goal.current_amount,
+        target_date=goal.target_date
+    )
+
+    db.add(new_goal)
+    db.commit()
+    db.refresh(new_goal)
+
+    return new_goal
 
 
-@router.get("/{goal_id}")
+@router.get(
+    "/{goal_id}",
+    response_model=GoalResponse
+)
 def get_goal_by_id(
     goal_id: int,
     db: Session = Depends(get_db)
 ):
-    return db.query(Goal).filter(Goal.id == goal_id).first()
-
-
-@router.put("/{goal_id}")
-def update_goal(
-    goal_id: int,
-    goal: GoalCreate,
-    db: Session = Depends(get_db)
-):
-    db_goal = db.query(Goal).filter(Goal.id == goal_id).first()
+    db_goal = db.query(Goal).filter(
+        Goal.id == goal_id
+    ).first()
 
     if not db_goal:
         raise HTTPException(
@@ -58,8 +73,33 @@ def update_goal(
             detail="Goal not found"
         )
 
-    db_goal.title = goal.title
+    return db_goal
+
+
+@router.put(
+    "/{goal_id}",
+    response_model=GoalResponse
+)
+def update_goal(
+    goal_id: int,
+    goal: GoalCreate,
+    db: Session = Depends(get_db)
+):
+    db_goal = db.query(Goal).filter(
+        Goal.id == goal_id
+    ).first()
+
+    if not db_goal:
+        raise HTTPException(
+            status_code=404,
+            detail="Goal not found"
+        )
+
+    db_goal.user_id = goal.user_id
+    db_goal.goal_name = goal.goal_name
     db_goal.target_amount = goal.target_amount
+    db_goal.current_amount = goal.current_amount
+    db_goal.target_date = goal.target_date
 
     db.commit()
     db.refresh(db_goal)
@@ -72,7 +112,9 @@ def delete_goal(
     goal_id: int,
     db: Session = Depends(get_db)
 ):
-    db_goal = db.query(Goal).filter(Goal.id == goal_id).first()
+    db_goal = db.query(Goal).filter(
+        Goal.id == goal_id
+    ).first()
 
     if not db_goal:
         raise HTTPException(

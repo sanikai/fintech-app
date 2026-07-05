@@ -21,3 +21,7 @@ class UserResponse(BaseModel):
     model_config = {
         "from_attributes": True
     }
+
+class LoginRequest(BaseModel):
+    name: str
+    email: str

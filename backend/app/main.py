@@ -16,8 +16,11 @@ from app.api.income import router as income_router
 from app.api.goal import router as goal_router
 
 # Create tables
+print("Registered tables:", list(Base.metadata.tables.keys()))
+
 Base.metadata.create_all(bind=engine)
 
+print("Tables created.")
 app = FastAPI(
     title="FinTech Backend API"
 )
