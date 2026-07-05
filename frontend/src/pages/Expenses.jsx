@@ -14,7 +14,7 @@ function Expenses() {
   // Fetch Expenses
   const fetchExpenses = async () => {
     try {
-      const response = await fetch(`http://127.0.0.1:8000/expenses/${currentUser.id}`);
+      const response = await fetch(`http://127.0.0.1:8000/expenses/user/${currentUser.id}`);
 
       if (!response.ok) {
         throw new Error("Failed to fetch expenses");
@@ -40,7 +40,7 @@ function Expenses() {
 
     try {
       const response = await fetch(
-        "http://127.0.0.1:8000/expenses",
+        `http://127.0.0.1:8000/expenses`,
         {
           method: "POST",
           headers: {

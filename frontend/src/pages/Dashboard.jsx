@@ -22,10 +22,7 @@ function Dashboard() {
 
   const fetchIncome = async () => {
     try {
-      const response = await fetch(
-        fetch(`http://127.0.0.1:8000/income/${currentUser.id}`)
-      );
-
+      const response = await fetch(`http://127.0.0.1:8000/income/${currentUser.id}`);
       const data = await response.json();
       setIncomeList(data);
     } catch (error) {
@@ -36,7 +33,7 @@ function Dashboard() {
   const fetchExpense = async () => {
     try {
       const response = await fetch(
-        `http://127.0.0.1:8000/expenses/${currentUser.id}`
+        `http://127.0.0.1:8000/expenses/user/${currentUser.id}`
       );
 
       const data = await response.json();
